@@ -1,0 +1,69 @@
+name: Build photo library 3 editorial
+
+on:
+  push:
+    branches:
+      - build-photo-library-3-editorial-20261228
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photo-library-3-editorial-20261228
+  cancel-in-progress: false
+
+jobs:
+  editorial:
+    if: github.repository == 'aksenevich2003-prog/bitapple-photos' && github.ref == 'refs/heads/build-photo-library-3-editorial-20261228'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Read the build branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+
+      - name: Refuse an existing output branch before processing
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3.12 editorial_batch/ci/publish_editorial.py --check-output-absent
+
+      - name: Verify the frozen converter and configuration
+        run: |
+          python3.12 - <<'PY'
+          import hashlib, pathlib, sys
+          assert sys.version_info[:2] == (3, 12)
+          expected = {
+              'editorial_batch/editorial_batch.py': 'af6d70a282893673af16a8574004715795d3824b66c0c8347f44f8a52851f6d8',
+              'editorial_batch/config.json': '17c541e70fac249e8bd5cbec0b3707dc829875a9fec3caea81f5554ac406440e',
+          }
+          for name, digest in expected.items():
+              if hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() != digest:
+                  raise SystemExit('Frozen file checksum mismatch: ' + name)
+          PY
+
+      - name: Prepare the isolated Python runtime
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/editorial-venv"
+          "$RUNNER_TEMP/editorial-venv/bin/python" -m pip install --disable-pip-version-check --no-cache-dir Pillow==13.0.0
+
+      - name: Run the approved fixed processing on all original names
+        run: |
+          "$RUNNER_TEMP/editorial-venv/bin/python" editorial_batch/editorial_batch.py \
+            --apply \
+            --config editorial_batch/config.json \
+            --source-index editorial_batch/source_index.json \
+            --source-dir "$GITHUB_WORKSPACE/img" \
+            --output-dir "$RUNNER_TEMP/photo-base3-output"
+
+      - name: Publish BUILDING batches and mark READY only after verification
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3.12 editorial_batch/ci/publish_editorial.py \
+            --output-dir "$RUNNER_TEMP/photo-base3-output" \
+            --source-index editorial_batch/source_index.json \
+            --config editorial_batch/config.json \
+            --source-script editorial_batch/editorial_batch.py
