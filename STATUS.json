@@ -1,10 +1,10 @@
 {
-  "state": "BUILDING",
+  "state": "READY",
   "expected": 4935,
   "completed": 4935,
   "source_repository": "aksenevich2003-prog/bitapple-photos",
   "source_ref": "17b36dea7564bc5e38eccd19811661b87d197abc",
   "processing_revision": "framing-v2",
   "build_commit": "38afd56b8bacbbc843fb764ed453c980c78d5eff",
-  "updated_utc": "2026-12-28T10:04:12.385173+00:00"
+  "updated_utc": "2026-12-28T10:04:20.858164+00:00"
 }

@@ -1,0 +1,53 @@
+{
+  "started_utc": "2026-12-28T09:47:28.749111+00:00",
+  "finished_utc": "2026-12-28T09:56:33.613297+00:00",
+  "config": {
+    "source_repository": "aksenevich2003-prog/bitapple-photos",
+    "source_commit": "17b36dea7564bc5e38eccd19811661b87d197abc",
+    "expected_jpegs": 4935,
+    "tone_curve": [
+      [
+        0,
+        0
+      ],
+      [
+        32,
+        34
+      ],
+      [
+        64,
+        67
+      ],
+      [
+        128,
+        131
+      ],
+      [
+        192,
+        194
+      ],
+      [
+        224,
+        225
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "jpeg_quality": 97,
+    "workers": 4,
+    "processing_revision": "framing-v2",
+    "geometry": {
+      "retained_dimension_fraction": 0.88,
+      "rotation_clockwise_degrees": 1.2
+    }
+  },
+  "expected": 4935,
+  "completed": 4935,
+  "failed": 0,
+  "complete": true,
+  "missing_outputs": [],
+  "errors": [],
+  "source_ref_note": "Paths and source Git blob IDs are checked against the supplied pinned index; no network verification is performed."
+}
