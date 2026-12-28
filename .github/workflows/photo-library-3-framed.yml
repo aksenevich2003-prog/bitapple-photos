@@ -1,0 +1,72 @@
+name: Build photo library 3 framed
+
+on:
+  push:
+    branches:
+      - build-photo-library-3-framed-20261228
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photo-library-3-framed-20261228
+  cancel-in-progress: false
+
+jobs:
+  framing:
+    if: github.repository == 'aksenevich2003-prog/bitapple-photos' && github.ref == 'refs/heads/build-photo-library-3-framed-20261228'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Read the build branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+
+      - name: Refuse an existing candidate branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3.12 framing_batch/ci/publish_framed.py --check-output-absent
+
+      - name: Verify the frozen processing files and original index
+        run: |
+          python3.12 - <<'PY'
+          import hashlib, pathlib, sys
+          assert sys.version_info[:2] == (3, 12)
+          expected = {'framing_batch/framing_batch.py': 'a463e2216a22f58140fe41837a1780179761e15acf73e618015e8805e365456b', 'framing_batch/geometry.py': '8ed4d4b0f729a6242ed51d790394bac274dda6a3d981934e0fe6cb06e2f7ddc1', 'framing_batch/config.json': '9008d07573363eeba47948249f5603f7e1731841329a480916ee92d7abed3939', 'framing_batch/source_index.json': '1e8a5629d5946a085a8eb07f6f44c2159e253a9a94a6d745cc1fb6f46c9b87d3'}
+          for name, digest in expected.items():
+              if hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() != digest:
+                  raise SystemExit('Frozen file checksum mismatch: ' + name)
+          PY
+
+      - name: Prepare the isolated Python runtime
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/framing-venv"
+          "$RUNNER_TEMP/framing-venv/bin/python" -m pip install --disable-pip-version-check --no-cache-dir Pillow==13.0.0
+
+      - name: Check processing invariants with synthetic pixels
+        run: |
+          "$RUNNER_TEMP/framing-venv/bin/python" framing_batch/framing_batch.py \
+            --self-test --config framing_batch/config.json
+
+      - name: Process all original images with the approved crop and angle
+        run: |
+          "$RUNNER_TEMP/framing-venv/bin/python" framing_batch/framing_batch.py \
+            --apply \
+            --config framing_batch/config.json \
+            --source-index framing_batch/source_index.json \
+            --source-dir "$GITHUB_WORKSPACE/img" \
+            --output-dir "$RUNNER_TEMP/photo-base3-framed-output"
+
+      - name: Publish candidate batches and mark READY after full verification
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3.12 framing_batch/ci/publish_framed.py \
+            --output-dir "$RUNNER_TEMP/photo-base3-framed-output" \
+            --source-index framing_batch/source_index.json \
+            --config framing_batch/config.json \
+            --source-script framing_batch/framing_batch.py \
+            --geometry-script framing_batch/geometry.py
