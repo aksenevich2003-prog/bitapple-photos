@@ -1,6 +1,6 @@
 {
-  "started_utc": "2026-12-27T23:17:06.289620+00:00",
-  "finished_utc": "2026-12-27T23:22:10.932983+00:00",
+  "started_utc": "2026-12-28T09:47:28.749111+00:00",
+  "finished_utc": "2026-12-28T09:56:33.613297+00:00",
   "config": {
     "source_repository": "aksenevich2003-prog/bitapple-photos",
     "source_commit": "17b36dea7564bc5e38eccd19811661b87d197abc",
@@ -36,7 +36,12 @@
       ]
     ],
     "jpeg_quality": 97,
-    "workers": 4
+    "workers": 4,
+    "processing_revision": "framing-v2",
+    "geometry": {
+      "retained_dimension_fraction": 0.88,
+      "rotation_clockwise_degrees": 1.2
+    }
   },
   "expected": 4935,
   "completed": 4935,

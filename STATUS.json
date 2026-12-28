@@ -4,6 +4,7 @@
   "completed": 4935,
   "source_repository": "aksenevich2003-prog/bitapple-photos",
   "source_ref": "17b36dea7564bc5e38eccd19811661b87d197abc",
-  "build_commit": "cc7a9c2e1b1280c1992d5858c027a3b4dca88902",
-  "updated_utc": "2026-12-27T23:28:47.569073+00:00"
+  "processing_revision": "framing-v2",
+  "build_commit": "38afd56b8bacbbc843fb764ed453c980c78d5eff",
+  "updated_utc": "2026-12-28T10:04:20.858164+00:00"
 }
